@@ -13,22 +13,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Kaynak kodu al
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Java 17 kur
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
+      # GitHub-hosted Ubuntu runners already contain Android command-line tools.
+      # Do not use android-actions/setup-android here: it tries to install the
+      # removed "tools" SDK package and fails before Gradle starts.
+      - name: Android SDK bileşenlerini kur
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "Android sdkmanager bulunamadı: $SDK_ROOT"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Android 35 bileşenlerini kur
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Gradle kur
-        uses: gradle/actions/setup-gradle@v4
+      - name: Gradle kur ve önbelleği ayarla
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
 
@@ -36,7 +49,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
 
       - name: APK çıktısını yükle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Bilgisayarimi-Ac-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
