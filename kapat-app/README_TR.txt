@@ -28,3 +28,6 @@ diyebilirsin. Gemini uygulamayı başlatırsa kapatma komutu otomatik gönderili
 - Uygulamayı açmak, kayıtlı PC'ye kapatma komutu göndermek anlamına gelir. Yanlışlıkla açmamak için Gemini komutunu dikkatli kullan.
 - Yalnızca kendi bilgisayarını ve güvendiğin ev ağını yönetmek için kullan.
 - Modemde port yönlendirmesi açma.
+
+
+APK build workflow: .github/workflows/build-kapat-apk.yml
