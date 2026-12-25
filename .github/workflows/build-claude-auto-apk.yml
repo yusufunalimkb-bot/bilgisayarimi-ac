@@ -1,0 +1,44 @@
+name: Build BÜRT Claude Auto APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'claude-app-source.zip'
+      - 'settings.gradle'
+      - '.github/workflows/build-claude-auto-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodu al
+        uses: actions/checkout@v4
+      - name: Claude Auto kaynaklarını aç
+        run: unzip -oq claude-app-source.zip -d .
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+      - name: Android 35 bileşenlerini kur
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: BÜRT Claude Auto APK derle
+        run: gradle --no-daemon :claude-app:assembleDebug
+      - name: APK çıktısını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Burt-Claude-Auto-debug-apk
+          path: claude-app/build/outputs/apk/debug/claude-app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
